@@ -260,13 +260,13 @@ const cases = {
   },
 
   async 'salinan GitHub Pages: sub-folder, CSP, dan sama dengan build'() {
-    const repo = fileURLToPath(new URL('../..', import.meta.url)), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+    const repo = root, TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' };
     const pages = createServer(async (q, a) => {
-      let f = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/stone-mining\//, ''); if (f.endsWith('/')) f += 'index.html';
+      let f = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/tembak-warna\//, ''); if (!f || f.endsWith('/')) f += 'index.html';
       try { const d = await readFile(repo + f); a.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); a.end(d); } catch { a.writeHead(404); a.end(); }
     });
     await new Promise(ok => pages.listen(0, '127.0.0.1', ok));
-    const base = `http://127.0.0.1:${pages.address().port}/stone-mining/tembak-warna/`, ctx = await browser.newContext({ viewport: { width: 640, height: 400 } }), page = await ctx.newPage(), bad = [];
+    const base = `http://127.0.0.1:${pages.address().port}/tembak-warna/`, ctx = await browser.newContext({ viewport: { width: 640, height: 400 } }), page = await ctx.newPage(), bad = [];
     page.on('response', r => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
     page.on('console', m => { if (m.type() === 'error') bad.push(m.text().slice(0, 200)); }); page.on('pageerror', e => bad.push(e.message));
     await page.goto(base); assert.ok(await page.locator('meta[http-equiv="Content-Security-Policy"]').count(), 'CSP terpasang');
